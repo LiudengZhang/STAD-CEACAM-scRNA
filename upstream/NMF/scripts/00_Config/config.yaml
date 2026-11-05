@@ -1,0 +1,81 @@
+# Paths below refer to the upstream processing pipeline that produced the
+# deposited intermediates; it is not part of this release's run path. This
+# file is included as a record of how the input was produced; it is not
+# called by _run_all_panels.sh or ./run.
+
+paths:
+  input_h5ad: "../01_Input_Data/epithelial_with_raw_counts_full.h5ad"
+  output_dir: "../03_Output"
+  log_dir: "../04_Logs"
+
+data:
+  filter_tissue: "Stomach"
+  min_cells_per_sample: 100
+  n_hvg: 2000
+
+nmf:
+  k_values: [4, 5, 6, 7, 8, 9]
+  n_iter: 10
+  random_seed: 42
+  top_genes_per_program: 50
+  method: "brunet"
+
+robust_filtering:
+  within_sample_threshold: 35  # out of 50 genes
+  cross_sample_threshold: 10  # out of 50 genes
+  redundancy_threshold: 0.20  # 20% = 10/50 genes
+
+clustering:
+  jaccard_threshold: 0.10
+  min_programs_per_mp: 3
+  linkage_method: "average"
+
+scoring:
+  method: "scanpy"  # scanpy.tl.score_genes
+  ctrl_size: 50
+  n_bins: 25
+
+sample_groups:
+  pre_responders:
+    - "P03-P1"
+    - "P04-P1"
+    - "P21-P1"
+    - "P22-P1"
+  pre_non_responders:
+    - "P01-P1"
+    - "P02-P1"
+    - "P25-P1"
+    - "P26-P1"
+  post_responders:
+    - "P05-P2"
+    - "P10-P2"
+    - "P11-P2"
+    - "P12-P2"
+    - "P13-P2"
+  post_non_responders:
+    - "P01-P2"
+    - "P06-P2"
+    - "P14-P2"
+    - "P23-P2"
+    - "P24-P2"
+    - "P34-P2"
+
+statistics:
+  method: "mannwhitneyu"
+  alternative: "two-sided"
+  alpha: 0.05
+
+visualization:
+  figsize: [10, 8]
+  dpi: 300
+  cmap: "RdBu_r"
+  format: "png"
+
+enrichment:
+  gene_sets:
+    - "GO_Biological_Process_2023"
+    - "KEGG_2021_Human"
+    - "Reactome_2022"
+    - "MSigDB_Hallmark_2020"
+  top_n_pathways: 10
+  padj_cutoff: 0.05
